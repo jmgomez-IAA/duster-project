@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUSTER · Dust Study, Transport and Electrostatic Removal for Exploration Missions</title>
+<meta name="description" content="DUSTER: an EU Horizon project to understand and manage charged lunar dust. IAA-CSIC contribution: electronics, DPU, power supply and software.">
+<link rel="icon" href="https://www.iaa.csic.es/core/uploads/2025/01/duster_logo_20230119.png">
+<style>
+/* Palette taken from the DUSTER logo */
+:root{
+  --navy:#162951;      /* logo disc */
+  --navy-2:#0d1a36;    /* deeper space */
+  --blue:#2a5ea0;      /* disc gradient */
+  --earth:#2a8abb;     /* Earth highlight */
+  --moon:#e0e2e1;      /* lunar surface */
+  --moon-2:#d3d2d0;
+  --white:#fbfbfb;
+  --ink:#1b2333;
+  --muted:#5b6475;
+  --max:1100px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);line-height:1.6}
+a{color:var(--earth)}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+
+/* ---- nav ---- */
+nav{position:sticky;top:0;z-index:10;background:rgba(13,26,54,.92);backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,.08)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:58px}
+nav .brand{display:flex;align-items:center;gap:10px;color:var(--white);text-decoration:none;font-weight:700;letter-spacing:.08em}
+nav .brand img{width:34px;height:34px}
+nav ul{display:flex;gap:22px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto}
+nav a.l{color:#c9d3e6;text-decoration:none;font-size:.92rem;white-space:nowrap}
+nav a.l:hover{color:var(--white)}
+
+/* ---- hero ---- */
+.hero{position:relative;color:var(--white);overflow:hidden;
+  background:
+   radial-gradient(1px 1px at 12% 22%,#fff8,transparent),
+   radial-gradient(1px 1px at 72% 14%,#fff9,transparent),
+   radial-gradient(1.5px 1.5px at 38% 58%,#fff7,transparent),
+   radial-gradient(1px 1px at 88% 46%,#fff8,transparent),
+   radial-gradient(1px 1px at 22% 80%,#fff6,transparent),
+   radial-gradient(1.5px 1.5px at 60% 30%,#fff8,transparent),
+   radial-gradient(120% 90% at 50% 0%,var(--blue) 0%,var(--navy) 45%,var(--navy-2) 100%);}
+.hero::after{ /* lunar horizon */
+  content:"";position:absolute;left:-10%;right:-10%;bottom:-62%;height:80%;
+  border-radius:50%;background:radial-gradient(circle at 50% 20%,var(--white),var(--moon) 40%,var(--moon-2) 75%);
+  box-shadow:0 -10px 60px rgba(42,138,187,.35)}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center;padding-top:80px;padding-bottom:190px}
+.hero h1{font-size:clamp(2.6rem,6vw,4.2rem);line-height:1;margin:0 0 12px;letter-spacing:.06em}
+.hero .full{font-size:1.15rem;color:#c9d3e6;margin:0 0 24px}
+.hero p.lead{font-size:1.15rem;max-width:36em;margin:0 0 28px}
+.hero .logo{width:min(300px,70vw);justify-self:center;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45))}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:.85rem;color:#dfe6f3}
+.chip b{color:var(--white)}
+.btn{display:inline-block;background:var(--earth);color:var(--white);text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;margin:24px 10px 0 0}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.4)}
+
+/* ---- sections ---- */
+section{padding:84px 0}
+section.alt{background:var(--moon)}
+section.dark{background:var(--navy);color:var(--white)}
+section.dark a{color:#7cc4e6}
+.kicker{font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--earth);font-weight:700;margin:0 0 6px}
+h2{font-size:clamp(1.8rem,3.5vw,2.4rem);margin:0 0 18px;color:var(--navy);line-height:1.15}
+section.dark h2{color:var(--white)}
+h3{color:var(--navy);margin:0 0 8px;font-size:1.15rem}
+section.dark h3{color:var(--white)}
+.intro{max-width:46em;font-size:1.08rem;color:var(--muted)}
+section.dark .intro{color:#c9d3e6}
+.grid{display:grid;gap:22px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(22,41,81,.06),0 6px 24px rgba(22,41,81,.07)}
+section.alt .card{background:var(--white)}
+section.dark .card{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
+.card p{margin:0;color:var(--muted)}
+section.dark .card p{color:#c9d3e6}
+.num{font-size:2.2rem;font-weight:800;color:var(--earth);line-height:1}
+figure{margin:0}
+figure img{border-radius:12px;width:100%;height:100%;object-fit:cover}
+figcaption{font-size:.82rem;color:var(--muted);margin-top:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+ul.ticks{padding-left:1.1em;margin:0}
+ul.ticks li{margin:.35em 0}
+
+/* ---- block diagram ---- */
+.diagram{background:var(--white);border-radius:14px;padding:18px}
+.diagram svg{width:100%;height:auto}
+
+/* ---- timeline ---- */
+.timeline{position:relative;margin:40px 0 0;padding:0;list-style:none}
+.timeline::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(var(--earth),rgba(42,138,187,.15));transform:translateX(-1px)}
+.timeline li{position:relative;width:50%;padding:0 40px 34px 0;text-align:right}
+.timeline li:nth-child(even){margin-left:50%;padding:0 0 34px 40px;text-align:left}
+.timeline li::before{content:"";position:absolute;top:6px;right:-8px;width:14px;height:14px;border-radius:50%;background:var(--navy);border:3px solid var(--earth)}
+.timeline li:nth-child(even)::before{left:-8px;right:auto}
+.timeline li.key::before{background:var(--earth);box-shadow:0 0 0 6px rgba(42,138,187,.25)}
+.timeline time{font-weight:700;color:#7cc4e6;font-size:.9rem;letter-spacing:.04em}
+.timeline h3{margin:2px 0 4px}
+.timeline p{margin:0;color:#c9d3e6;font-size:.95rem}
+.tag{display:inline-block;font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:rgba(255,255,255,.12);color:#dfe6f3}
+
+/* ---- people ---- */
+.org h3{display:flex;align-items:center;gap:8px}
+.org .country{font-size:.75rem;color:var(--muted);font-weight:500}
+.people{list-style:none;margin:10px 0 0;padding:0}
+.people li{padding:6px 0;border-top:1px solid #e7e9ee;font-size:.95rem}
+.people li:first-child{border-top:0}
+.people small{color:var(--muted);display:block;font-size:.8rem}
+.me{background:linear-gradient(90deg,rgba(42,138,187,.12),transparent);margin:0 -10px;padding:6px 10px!important;border-radius:6px}
+
+/* ---- video ---- */
+.video{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--navy-2)}
+.video img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:opacity .2s}
+.video:hover img{opacity:1}
+.video .play{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:rgba(42,138,187,.92);display:grid;place-items:center}
+.video .play::after{content:"";border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:6px}
+
+/* ---- publications ---- */
+.pubs h3{margin-top:30px;padding-bottom:6px;border-bottom:2px solid var(--moon-2)}
+.pubs ol{padding-left:1.3em;margin:12px 0 0}
+.pubs li{margin:0 0 12px;color:var(--ink)}
+.pubs li .venue{font-style:italic}
+.pubs li.mine{background:rgba(42,138,187,.08);border-left:3px solid var(--earth);padding:6px 10px;margin-left:-13px;list-style-position:inside}
+
+/* ---- footer ---- */
+footer{background:var(--navy-2);color:#c9d3e6;font-size:.9rem}
+.logos{background:#fff;padding:28px 0}
+.logos .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:34px 48px}
+.logos img{height:64px;width:auto}
+/* partner logos (Thales Alenia Space logo intentionally left out) */
+.logos .lg-iaa{height:96px;margin:-14px -10px}   /* the image carries its own white margin */
+.logos .lg-bira{height:76px}
+.logos .lg-onera{height:44px}
+.logos .funders{margin-top:26px;padding-top:24px;border-top:1px solid #e7e9ee}
+.logos .lg-eu{height:54px}
+.logos .lg-gob{height:54px}
+@media (max-width:860px){.logos .lg-gob{height:auto;width:100%;max-width:340px}}
+footer .cols{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;padding:44px 24px}
+footer h4{color:var(--white);margin:0 0 10px;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase}
+footer p{margin:0 0 10px}
+footer a{color:#7cc4e6}
+footer .legal{border-top:1px solid rgba(255,255,255,.08);padding:16px 24px;font-size:.8rem;color:#8e9ab3;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+
+@media (max-width:860px){
+  .hero .wrap,.split,footer .cols{grid-template-columns:1fr}
+  .hero .logo{order:-1;width:180px}
+  .hero .wrap{padding-top:40px;padding-bottom:150px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  nav ul{gap:16px}
+  nav .brand span{display:none}
+  .timeline::before{left:8px}
+  .timeline li,.timeline li:nth-child(even){width:auto;margin-left:0;padding:0 0 28px 36px;text-align:left}
+  .timeline li::before,.timeline li:nth-child(even)::before{left:1px;right:auto}
+  section{padding:60px 0}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="https://www.iaa.csic.es/core/uploads/2025/01/duster_logo_20230119.png" alt=""><span>DUSTER</span></a>
+    <ul>
+      <li><a class="l" href="#mission">Mission</a></li>
+      <li><a class="l" href="#science">Science</a></li>
+      <li><a class="l" href="#engineering">Engineering</a></li>
+      <li><a class="l" href="#timeline">Timeline</a></li>
+      <li><a class="l" href="#people">People</a></li>
+      <li><a class="l" href="#publications">Publications</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1>DUSTER</h1>
+      <p class="full">Dust Study, Transport, and Electrostatic Removal for Exploration Missions</p>
+      <p class="lead">Understanding and managing the charged dust of the Moon. A European Horizon project that built and validated, in under two years, an instrument to measure how lunar dust gets charged, moves and sticks — and how electric fields can lift it away.</p>
+      <div class="chips">
+        <span class="chip"><b>EU Horizon</b> · GA 101082466</span>
+        <span class="chip"><b>TRL 4</b> reached</span>
+        <span class="chip"><b>2023 – 2025</b> · completed</span>
+        <span class="chip"><b>4</b> partners · 3 countries</span>
+      </div>
+      <a class="btn" href="#video">Watch the animation</a>
+      <a class="btn ghost" href="https://duster.aeronomie.be/" rel="noopener">Consortium website ↗</a>
+    </div>
+    <img class="logo" src="https://www.iaa.csic.es/core/uploads/2025/01/duster_logo_20230119.png" alt="DUSTER logo: the Moon and the Earth under the word DUSTER">
+  </div>
+</header>
+
+<!-- ============ MISSION ============ -->
+<section id="mission">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Why DUSTER?</p>
+      <h2>Lunar dust: sharp, sticky and electrically charged</h2>
+      <p class="intro">As missions return to the Moon, its dust becomes one of the main engineering challenges. Grains smaller than 20&nbsp;µm, sharp and abrasive, get charged by sunlight and plasma: slightly positive on the day side (≈ +10&nbsp;V), strongly negative on the night side (−100 to −200&nbsp;V). They levitate, migrate and cling to everything.</p>
+      <ul class="ticks">
+        <li>Obscure visors, cameras and optics; distort instrument readings.</li>
+        <li>Coat solar panels and radiators, jam mechanisms and seals.</li>
+        <li>Harmful for astronauts if inhaled — documented since Apollo.</li>
+      </ul>
+      <p>DUSTER's aim: develop the instrumentation and technology for <strong>in situ analysis of dust charging and transport</strong>, a ground facility to validate it under representative conditions, and a first step towards electrostatic surface-cleaning devices for the Moon, Mars, asteroids and comets.</p>
+    </div>
+    <figure>
+      <img src="https://giesgroup.iaa.es/wp-content/uploads/2026/10/Lunar_dust_clinging_to_spacesuit_pillars-1024x644.jpg" alt="Apollo 17 astronaut Harrison Schmitt collecting a sample, his suit covered in dust" loading="lazy">
+      <figcaption>Apollo 17 astronaut Harrison Schmitt collecting a sample, the suit covered in dust. Credit: NASA</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ SCIENCE ============ -->
+<section id="science" class="alt">
+  <div class="wrap">
+    <p class="kicker">Science</p>
+    <h2>Scientific objectives</h2>
+    <p class="intro">The instrument must answer a practical question: <em>which voltage and which kind of electrode are needed to remove dust, depending on the dust properties and the environment</em> (UV, plasma, electric field)?</p>
+    <div class="grid g4" style="margin-top:30px">
+      <div class="card"><div class="num">01</div><h3>Charging</h3><p>Characterise how dust grains get charged as a function of UV, plasma and dust properties — theoretically and experimentally.</p></div>
+      <div class="card"><div class="num">02</div><h3>Transport</h3><p>Characterise electrostatic dust transport versus UV, plasma, E-field and dust properties, in theory and in the laboratory.</p></div>
+      <div class="card"><div class="num">03</div><h3>Removal field</h3><p>Determine the electric field needed to move charged grains and improve existing charging and transport models.</p></div>
+      <div class="card"><div class="num">04</div><h3>Algorithms</h3><p>Develop algorithms to retrieve the physical parameters from the instrument raw data.</p></div>
+    </div>
+    <div class="split" style="margin-top:48px">
+      <div>
+        <h3>Three probes, one environment</h3>
+        <p>The instrument characterises both the dust and its surroundings with three complementary sensors:</p>
+        <ul class="ticks">
+          <li><strong>Langmuir probe</strong> — plasma electron density and temperature (bias sweeps of 60&nbsp;s, 600–1000 steps).</li>
+          <li><strong>E-Field probe</strong> — electric field above the dust layer, from which the accumulated charge is inferred.</li>
+          <li><strong>DUST probe</strong> — a Faraday cup biased up to ±5&nbsp;kV that attracts charged grains and measures the femto-coulomb currents of their impacts, to count them and estimate their charge.</li>
+        </ul>
+      </div>
+      <figure>
+        <img src="https://archive.iaa.csic.es/sites/default/files/foto1_duster-experiment-onera-for-iaa-webnews_0.png" alt="ONERA vacuum chamber where dust particles are tested under electric fields" loading="lazy">
+        <figcaption>Chamber where dust grains are charged and electric fields applied. Credit: ONERA</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ENGINEERING ============ -->
+<section id="engineering">
+  <div class="wrap">
+    <p class="kicker">Engineering</p>
+    <h2>The instrument and the IAA-CSIC contribution</h2>
+    <p class="intro">The DUSTER breadboard combines four electronic subsystems: one front-end per probe, a high-voltage power supply that biases the dust electrodes, a low-voltage power supply, and the control and data processing unit (DPU). The Instrumentation and Space Engineering group (GIES/UDIT) of IAA-CSIC designed and built the electronic and control system.</p>
+
+    <div class="split" style="margin-top:36px">
+      <div class="diagram" role="img" aria-label="Block diagram: the DPU connects to the Langmuir, E-Field and DUST probes through three SPI links and to the HVPS and LVPS through UART links">
+        <svg viewBox="0 0 520 300" font-family="system-ui,sans-serif" font-size="14">
+          <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a8abb"/></marker></defs>
+          <text x="20" y="22" fill="#5b6475" font-size="11" letter-spacing="2">PROBES</text>
+          <g fill="#e0e2e1" stroke="#162951" stroke-width="1.5">
+            <rect x="20" y="34" width="130" height="44" rx="8"/><rect x="20" y="94" width="130" height="44" rx="8"/><rect x="20" y="154" width="130" height="44" rx="8"/>
+          </g>
+          <g fill="#162951" text-anchor="middle"><text x="85" y="61">Langmuir</text><text x="85" y="121">E-Field</text><text x="85" y="181">DUST</text></g>
+          <rect x="230" y="70" width="140" height="100" rx="12" fill="#162951"/>
+          <text x="300" y="115" fill="#fff" text-anchor="middle" font-weight="700" font-size="18">DPU</text>
+          <text x="300" y="137" fill="#c9d3e6" text-anchor="middle" font-size="11">dual-core LEON3 · FPGA</text>
+          <g stroke="#2a8abb" stroke-width="2" fill="none" marker-start="url(#a)" marker-end="url(#a)">
+            <path d="M152 56H200V95H228"/><path d="M152 116H228"/><path d="M152 176H200V145H228"/>
+          </g>
+          <text x="176" y="108" fill="#2a8abb" font-size="11" text-anchor="middle">3× SPI</text>
+          <g fill="#2a8abb" stroke="#162951" stroke-width="0"><rect x="400" y="60" width="100" height="40" rx="8"/><rect x="400" y="140" width="100" height="40" rx="8"/></g>
+          <g fill="#fff" text-anchor="middle" font-weight="600"><text x="450" y="85">HVPS</text><text x="450" y="165">LVPS</text></g>
+          <g stroke="#2a8abb" stroke-width="2" fill="none" marker-start="url(#a)" marker-end="url(#a)"><path d="M372 95H398V80"/><path d="M372 145H398V160"/></g>
+          <text x="420" y="124" fill="#2a8abb" font-size="11" text-anchor="middle">UART</text>
+          <rect x="230" y="230" width="140" height="44" rx="8" fill="none" stroke="#162951" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="300" y="250" fill="#162951" text-anchor="middle" font-size="13">Spacecraft / EGSE</text>
+          <text x="300" y="266" fill="#5b6475" text-anchor="middle" font-size="11">TC · HK · science TM</text>
+          <path d="M300 172V228" stroke="#2a8abb" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+        </svg>
+      </div>
+      <figure>
+        <img src="https://giesgroup.iaa.es/wp-content/uploads/2026/10/Duster_DPU.jpg" alt="DUSTER DPU during the integration test at IAA-CSIC" loading="lazy">
+        <figcaption>DUSTER DPU during integration tests at IAA-CSIC. Credit: IAA-CSIC</figcaption>
+      </figure>
+    </div>
+
+    <div class="grid g3" style="margin-top:36px">
+      <div class="card"><h3>Data Processing Unit</h3><p>The instrument's brain: a dual-core LEON3 (SPARC v8) system-on-chip built with the GRLIB IP library on a Xilinx Kintex UltraScale FPGA, with a custom interface board. Three independent SPI links to the probes, UARTs for the power supplies, telecommands and telemetry. Prototyped on the KCU105 kit with headroom to spare (≤ 40 % FPGA usage), on a path towards the radiation-tolerant XQRKU060.</p></div>
+      <div class="card"><h3>Low-voltage power supply</h3><p>Custom board with commercial DC/DC converters. Powers the DPU, switches each front-end and the high-voltage supply on and off, and provides the mid- and low-range voltages used to transport the dust.</p></div>
+      <div class="card"><h3>Flight software</h3><p>An RTEMS real-time application that schedules the acquisition sequences of the three probes running simultaneously, generates housekeeping and transmits timestamped science time series.</p></div>
+      <div class="card"><h3>Ground software (EGSE)</h3><p>A web application to write and run telecommand sequences, monitor housekeeping in real time, log all traffic and export the science data — also acting as spacecraft/lander simulator.</p></div>
+      <div class="card"><h3>Mechanics, harness &amp; thermal</h3><p>Mechanical and thermal design of the electronics box, the wiring harness, and integration of all the electronics.</p></div>
+      <div class="card"><h3>Integration &amp; tests</h3><p>Functional and integration testing with probe simulators at IAA-CSIC in April 2025, followed by the full-instrument validation campaign at ONERA (Toulouse).</p></div>
+    </div>
+
+    <div class="split" style="margin-top:48px">
+      <figure>
+        <img src="https://giesgroup.iaa.es/wp-content/uploads/2026/10/Testing_Duster-1024x358.jpg" alt="The DROP, JONAS and PHEDRE vacuum chambers at ONERA" loading="lazy">
+        <figcaption>From left to right: DROP, JONAS and PHEDRE chambers. Credit: ONERA</figcaption>
+      </figure>
+      <div>
+        <h3>Validated in the lab</h3>
+        <p>In May–June 2025 the integrated instrument was tested in three ONERA vacuum chambers. In <strong>DROP</strong> (Dust Regolith Or Particles) a lunar regolith simulant was irradiated with UV and electrons to charge it, and the DUST probe measured the charge of individual grains. In the <strong>JONAS</strong> plasma chamber, the front-ends and E-field probes were tested with and without UV and under external fields.</p>
+        <p><strong>The whole instrument reached its target objective and was validated in the laboratory at TRL&nbsp;4.</strong> Next steps: microgravity tests on parabolic flights and a smaller, lighter design for lunar landers, rovers and bases.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section id="video" class="alt">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Outreach</p>
+      <h2>Stuck in the dust</h2>
+      <p class="intro">How lunar dust impacts Moon exploration — a short animation by Beehived Media for the DUSTER project, with subtitles in English, Dutch, French and Spanish.</p>
+      <p><a href="https://www.youtube.com/watch?v=3MI5YVE1ISk" rel="noopener">Also: DUSTER project presentation video ↗</a></p>
+    </div>
+    <!-- Link + thumbnail instead of an embedded player: no third-party scripts or cookies until the visitor clicks -->
+    <a class="video" href="https://www.youtube.com/watch?v=EikjLZd6f0M" rel="noopener" aria-label="Watch 'Stuck in the dust' on YouTube">
+      <img src="https://img.youtube.com/vi/EikjLZd6f0M/hqdefault.jpg" alt="" loading="lazy">
+      <span class="play"></span>
+    </a>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section id="timeline" class="dark">
+  <div class="wrap">
+    <p class="kicker">Timeline</p>
+    <h2>From concept to validated instrument</h2>
+    <ol class="timeline">
+      <li><time>Sep 2022</time><h3>First public poster</h3><p>DUSTER presented at the Open Days of the Space Pole, Uccle (Belgium).</p></li>
+      <li class="key"><time>Jan 2023</time><h3>Project start</h3><p>Two-year Horizon Europe project, coordinated by BIRA-IASB with ONERA, IAA-CSIC and TAS-E.</p></li>
+      <li class="key"><time>17–18 Jan 2024</time><h3>First Review Meeting, Granada</h3><p>Consortium hosted at IAA-CSIC with the EC project officer, external expert and Advisory Board.</p></li>
+      <li><time>Feb 2024</time><h3>First lab results in DROP</h3><p>Electrostatic attraction of JSC-1A simulant grains demonstrated; currents measured as grains enter the Faraday cup.</p></li>
+      <li><time>May 2024</time><h3>“Dusting the Moon”</h3><p>Feature article in Europlanet Magazine, issue 6.</p></li>
+      <li><time>Sep 2024</time><h3>EPSC 2024 &amp; Researchers' Night</h3><p>Project overview at the Europlanet Science Congress; outreach at the European Researchers' Night.</p></li>
+      <li><time>6–8 Nov 2024</time><h3>DPU prototype at JRWRTC, Porto</h3><p>Real-time DPU architecture and FPGA synthesis results presented at the 17th Junior Researcher Workshop on Real-Time Computing.</p></li>
+      <li><time>Jan 2025</time><h3>ESERO CanSat teacher training</h3><p>DUSTER engineering presented to ~100 teachers.</p></li>
+      <li><time>Mar 2025</time><h3>“Back to the Moon” exhibition</h3><p>DUSTER panel at the Euro Space Center, Redu (until March 2027).</p></li>
+      <li class="key"><time>Apr 2025</time><h3>Integration at IAA-CSIC</h3><p>Electronics integrated and functionally tested with probe simulators.</p></li>
+      <li class="key"><time>May–Jun 2025</time><h3>Validation campaign at ONERA</h3><p>Full instrument tested in the DROP, JONAS and PHEDRE vacuum chambers, Toulouse.</p></li>
+      <li><time>Jun 2025</time><h3>“Stuck in the dust” released</h3><p>Animation on how lunar dust impacts Moon exploration.</p></li>
+      <li class="key"><time>Jun 2025</time><h3>Final review passed</h3><p>All subsystems at TRL 4 as planned; project successfully completed.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ PEOPLE ============ -->
+<section id="people">
+  <div class="wrap">
+    <p class="kicker">People</p>
+    <h2>The team</h2>
+    <p class="intro">Scientists and engineers from three research institutions and one company. Project coordinator: Sylvain Ranvier (BIRA-IASB).</p>
+    <div class="grid g4" style="margin-top:30px">
+      <div class="card org">
+        <h3>IAA-CSIC <span class="country">ES</span></h3>
+        <p>Electronics, DPU, LVPS, flight &amp; ground software, integration.</p>
+        <ul class="people">
+          <li>Julio F. Rodríguez Gómez<small>IAA lead · WP3 leader</small></li>
+          <li>Rosario Sanz Mesa<small>Project engineer</small></li>
+          <li>M. Carmen Pastor Morales<small>Engineer</small></li>
+          <li class="me">Juan Manuel Gómez López<small>DPU architecture &amp; real-time platform</small></li>
+          <li>Francisco Lobón Villanueva</li>
+          <li>Gian Paolo Candini</li>
+          <li>Miguel A. Sánchez Carrasco</li>
+          <li>Nicolás Robles</li>
+          <li>Beatriz Aparicio del Moral</li>
+          <li>Olga Muñoz<small>Researcher</small></li>
+        </ul>
+      </div>
+      <div class="card org">
+        <h3>BIRA-IASB <span class="country">BE</span></h3>
+        <p>Coordination, probe front-ends, E-field and Langmuir probes, HVPS.</p>
+        <ul class="people">
+          <li>Sylvain Ranvier<small>Coordinator · WP6 leader</small></li>
+          <li>Sophie Berkenbosch<small>WP1 leader</small></li>
+          <li>Karolien Lefever<small>Outreach &amp; dissemination · WP5 leader</small></li>
+          <li>Michel Anciaux</li>
+          <li>Johan De Keyser</li>
+          <li>Jana Cierkens<small>Financial manager</small></li>
+        </ul>
+      </div>
+      <div class="card org">
+        <h3>ONERA <span class="country">FR</span></h3>
+        <p>Dust charging &amp; transport physics, DROP lab, vacuum-chamber tests.</p>
+        <ul class="people">
+          <li>Jean-Charles Matéo-Vélez<small>WP4 leader</small></li>
+          <li>Sébastien Hess</li>
+          <li>Rémi Pacaud<small>Scientist</small></li>
+        </ul>
+      </div>
+      <div class="card org">
+        <h3>TAS-E <span class="country">ES</span></h3>
+        <p>Thales Alenia Space España: EMC testing support.</p>
+        <ul class="people">
+          <li>Víctor del Estal Fernández<small>WP2 leader</small></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PUBLICATIONS ============ -->
+<section id="publications" class="alt pubs">
+  <div class="wrap">
+    <p class="kicker">Publications &amp; communications</p>
+    <h2>Results in print</h2>
+
+    <h3>Peer-reviewed</h3>
+    <ol>
+      <li>Pacaud, R., Matéo-Vélez, J.-C., Hess, S., Ranvier, S. (2025). Measurement of bipolar charge distribution of lunar dust simulant under VUV irradiation. <span class="venue">Planetary and Space Science</span>, 263, 106120. <a href="https://doi.org/10.1016/j.pss.2025.106120">doi:10.1016/j.pss.2025.106120</a></li>
+      <li>Pacaud, R., Duzellier, S., Matéo-Vélez, J.-C., Murat, G., Jankowiak, A., Suarez Kahan, A., Moisset, L., Soonckindt, S., Beyler, A. (2025). Testing with dust at the DROP lab of ONERA: facilities and approach. <span class="venue">IOP Conf. Series: Materials Science and Engineering</span>, 1328(1), 012006. <a href="https://doi.org/10.1088/1757-899x/1328/1/012006">doi:10.1088/1757-899x/1328/1/012006</a></li>
+    </ol>
+
+    <h3>Conferences</h3>
+    <ol>
+      <li>Ranvier, S., Lefever, K., Matéo-Vélez, J.-C., Candini, G. P., Anciaux, M., Pacaud, R., Pastor Morales, C., Sanz Mesa, R., Berkenbosch, S., Hess, S., Gómez López, J. M., Sánchez Carrasco, M. A., Lobón Villanueva, F., Muñoz, O., Rodríguez Gómez, J., del Estal Fernández, V., De Keyser, J. (2024). DUSTER: Dust Study, Transport and Electrostatic Removal for Exploration Missions. <span class="venue">Europlanet Science Congress 2024</span>, EPSC2024-923. <a href="https://doi.org/10.5194/epsc2024-923">doi:10.5194/epsc2024-923</a></li>
+      <li class="mine">Gómez López, J. M., Pastor Morales, M. C., Lobón Villanueva, F., Candini, G. P., Sanz Mesa, R., Rodríguez Gómez, J. F., Sánchez Carrasco, M. A., Robles, N. (2024). Overview of the Real Time DPU prototype for space instrument DUSTER. <span class="venue">17th Junior Researcher Workshop on Real-Time Computing (JRWRTC 2024)</span>, Porto, pp. 6–10. Paper and poster. <a href="https://cister-labs.pt/rtns24/JRWRTC2024-proceedings.pdf">Proceedings (PDF)</a></li>
+    </ol>
+
+    <h3>Outreach articles</h3>
+    <ol>
+      <li>Lefever, K., Ranvier, S., Sanz Mesa, R., Rodríguez Gómez, J. (2024). Proyecto DUSTER. <span class="venue">Información y Actualidad Astronómica (IAA)</span>, n.º 72.</li>
+      <li>Lefever, K., Ranvier, S. (2024). Dusting the Moon. <span class="venue">Europlanet Magazine</span>, issue 6.</li>
+      <li>Lefever, K., Ranvier, S. (2024). De maan afstoffen / Dépoussiérer la Lune. <span class="venue">Science Connection</span>, n.º 70.</li>
+      <li>Lefever, K., Ranvier, S., Sanz Mesa, R., Rodríguez Gómez, J. (2024). DUSTER, polvere di Luna. <span class="venue">Coelum Astronomia</span>.</li>
+    </ol>
+    <p style="margin-top:24px;color:var(--muted)">Full list and outreach activities on the <a href="https://duster.aeronomie.be/publications">consortium website</a>.</p>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="logos" aria-label="Partners and funders">
+    <div class="wrap">
+      <img src="https://www.iaa.csic.es/core/uploads/2025/01/duster_logo_20230119.png" alt="DUSTER">
+      <img src="assets/logo-iaa-severo-ochoa.webp" alt="Instituto de Astrofísica de Andalucía · Excelencia Severo Ochoa" class="lg-iaa">
+      <img src="assets/logo-bira.png" alt="BIRA-IASB, Royal Belgian Institute for Space Aeronomy" class="lg-bira">
+      <img src="assets/logo-onera.png" alt="ONERA, the French Aerospace Lab" class="lg-onera">
+    </div>
+    <div class="wrap funders">
+      <img src="https://duster.aeronomie.be/ProjectDir/EN-Funded_by_the_EU-POS.jpg" alt="Funded by the European Union" class="lg-eu">
+      <img src="assets/logo-gobierno-micinn-cdti.webp" alt="Gobierno de España · Ministerio de Ciencia, Innovación y Universidades · CDTI Innovación" class="lg-gob">
+    </div>
+  </div>
+  <div class="wrap cols">
+    <div>
+      <h4>Affiliation</h4>
+      <p><strong style="color:#fff">Instituto de Astrofísica de Andalucía (IAA-CSIC)</strong><br>
+      Instrumentation and Space Engineering group (GIES) · Unidad de Desarrollo Tecnológico e Instrumentación (UDIT)<br>
+      Glorieta de la Astronomía s/n, 18008 Granada, Spain</p>
+      <p><a href="https://giesgroup.iaa.csic.es/?proyecto=duster">GIES DUSTER page</a> · <a href="https://duster.aeronomie.be/">duster.aeronomie.be</a> · <a href="https://www.iaa.csic.es/">iaa.csic.es</a></p>
+    </div>
+    <div>
+      <h4>Funding &amp; acknowledgements</h4>
+      <p>Funded by the European Union's HORIZON Research and Innovation programme under grant agreement No&nbsp;101082466 (HORIZON-CL4-2022-SPACE-01). Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the granting authority. Neither the European Union nor the granting authority can be held responsible for them.</p>
+      <p>IAA-CSIC acknowledges financial support from the Severo Ochoa grant CEX2021-001131-S funded by MCIN/AEI/10.13039/501100011033.</p>
+      <p>Images courtesy of IAA-CSIC, ONERA and NASA.</p>
+    </div>
+  </div>
+  <div class="legal"><span>© 2026 IAA-CSIC · DUSTER project</span><span><a href="#top">Back to top ↑</a></span></div>
+</footer>
+
+</body>
+</html>
