@@ -117,6 +117,26 @@ ul.ticks li{margin:.35em 0}
 .people small{color:var(--muted);display:block;font-size:.8rem}
 .me{background:linear-gradient(90deg,rgba(42,138,187,.12),transparent);margin:0 -10px;padding:6px 10px!important;border-radius:6px}
 
+/* ---- firmware ---- */
+.fw{margin-top:56px}
+.fw > h3{font-size:1.4rem}
+.fw .rel{font-size:.78rem;font-weight:600;color:var(--earth);margin-left:6px;letter-spacing:.04em}
+.fw .card p{margin:0 0 10px}
+.fw .cores{color:var(--muted);font-size:.95rem}
+.fw code{font-size:.88em;background:var(--moon);border-radius:4px;padding:1px 5px}
+.fwt{width:100%;border-collapse:collapse;font-size:.93rem;margin:4px 0 12px}
+.fwt td{padding:7px 8px;border-top:1px solid #e7e9ee;vertical-align:top;color:var(--muted)}
+.fwt tr:first-child td{border-top:0}
+.fwt td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+.fwt td:nth-child(2){white-space:nowrap}
+.fw .note{font-size:.88rem;border-left:3px solid var(--earth);padding:4px 0 4px 10px;margin:0}
+@media (max-width:560px){
+  .fwt tr{display:grid;grid-template-columns:auto 1fr;border-top:1px solid #e7e9ee}
+  .fwt tr:first-child{border-top:0}
+  .fwt td{border-top:0;padding:6px 8px 0}
+  .fwt td:nth-child(3){grid-column:1/-1;padding:2px 8px 8px}
+}
+
 /* ---- video ---- */
 .video{position:relative;display:block;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--navy-2)}
 .video img{width:100%;height:100%;object-fit:cover;opacity:.85;transition:opacity .2s}
@@ -309,6 +329,38 @@ footer .legal{border-top:1px solid rgba(255,255,255,.08);padding:16px 24px;font-
         <h3>Validated in the lab</h3>
         <p>In May–June 2025 the integrated instrument was tested in three ONERA vacuum chambers. In <strong>DROP</strong> (Dust Regolith Or Particles) a lunar regolith simulant was irradiated with UV and electrons to charge it, and the DUST probe measured the charge of individual grains. In the <strong>JONAS</strong> plasma chamber, the front-ends and E-field probes were tested with and without UV and under external fields.</p>
         <p><strong>The whole instrument reached its target objective and was validated in the laboratory at TRL&nbsp;4.</strong> Next steps: microgravity tests on parabolic flights and a smaller, lighter design for lunar landers, rovers and bases.</p>
+      </div>
+    </div>
+
+    <div id="firmware" class="fw">
+      <h3>DPU firmware</h3>
+      <p class="intro">The DPU system-on-chip started from Cobham Gaisler's LEON3 example design for the Xilinx KCU105 board, built with the open-source GRLIB GPL library (release 2023.2, build 4283), and was customised step by step to the DUSTER interfaces.</p>
+      <div class="grid g2" style="margin-top:22px">
+        <div class="card">
+          <h3>Public starting point <span class="rel">Oct 2023</span></h3>
+          <p>The first DUSTER configuration of the KCU105 design is public in the <a href="https://github.com/jmgomez-IAA/leon3-grlib-gpl-mirror/tree/duster"><code>duster</code> branch</a> of a GRLIB mirror, with a ready-to-load bitstream in the <a href="https://github.com/jmgomez-IAA/leon3-grlib-gpl-mirror/releases/tag/duster">release&nbsp;<code>duster_leon3_xilix_kcu105</code></a>.</p>
+          <ul class="ticks cores">
+            <li>2 × LEON3 SPARC V8 processors, debug support unit and statistics unit</li>
+            <li>JTAG debug link and AHB debug UART</li>
+            <li>DDR4 through the Xilinx MIG controller, on-chip AHB SRAM and boot ROM</li>
+            <li>SPI controller, I²C master, two GPIO ports and UART</li>
+            <li>Ethernet MAC, interrupt controller and timer unit</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Flight firmware releases <span class="rel">2024–2025</span></h3>
+          <table class="fwt">
+            <tbody>
+              <tr><td>v0.1–v0.2</td><td>Jan 2024</td><td>Three SPI links and the first pin-out.</td></tr>
+              <tr><td>v1.0</td><td>Mar 2024</td><td>All required IP cores, ports assigned to the DUSTER adaptor board.</td></tr>
+              <tr><td>v2.0</td><td>Jun 2024</td><td>SPI memory controller, watchdog and boot from SPI flash.</td></tr>
+              <tr><td>v2.2–v2.6</td><td>Jul–Nov 2024</td><td>AHB status core, spare GPIOs, flash layout for software, interrupt map aligned with the LEON3 BSP.</td></tr>
+              <tr><td>v2.7–v2.9</td><td>Jan–Apr 2025</td><td>Compression enabled, final flash offset, watchdog errata.</td></tr>
+              <tr><td>v3.2</td><td>Apr 2025</td><td>Latest release, cleaned of unused boards and templates.</td></tr>
+            </tbody>
+          </table>
+          <p class="note">The flight firmware repository is private (<a href="https://git.csic.es/duster-project/duster_fw">git.csic.es/duster-project/duster_fw</a>). To obtain it, please contact IAA-CSIC at <a href="mailto:jmgomez@iaa.es">jmgomez@iaa.es</a>.</p>
+        </div>
       </div>
     </div>
   </div>
