@@ -6,7 +6,7 @@ Static one-page site for the IAA-CSIC participation in DUSTER (Dust Study, Trans
 - Sections: Mission · Science · Engineering · Video · Timeline · People · Publications · footer with affiliation, partner/funder logos and acknowledgements.
 - Palette taken from the DUSTER logo: navy `#162951`, blue `#2a5ea0`, Earth blue `#2a8abb`, lunar greys `#e0e2e1` / `#d3d2d0`.
 - Thales Alenia Space is listed as a partner but its logo is intentionally not shown.
-- Some images (DUSTER and EU logos, photos from IAA-CSIC/ONERA/NASA, YouTube thumbnail) are still loaded from their original hosts.
+- All images are served from `assets/` (no external requests until a visitor follows a link). Photos credited to IAA-CSIC, ONERA and NASA; ONERA test photos resized and stripped of metadata.
 
 ## Deploy
 
